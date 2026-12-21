@@ -1,56 +1,41 @@
-# Eon Yukon: standard events skewed, ingest only
+# Eon Yukon · 1376 MB/s skewed keys · ingest only
 
-The one-hour run committed all 3,602,067,456 offered rows with no loss or duplicates, verified in the cluster.
+**35 vCPU and 172 GiB kept up with 1 million rows/s for an hour.** All 3,602,067,456 rows landed exactly once,
+verified in the cluster.
 
-- Freshness p50 / p95 / max: 61 / 74 / 78 s, within the track's 90 s p95 and 120 s max bounds.
-- All 60 gate checks passed. The table drained 40 s after the offer.
-- Commits landed every 30 s, and no two were more than 32 s apart.
+| | |
+|---|---|
+| Freshness, p50 / p95 / max | 61 / 74 / 78 s (bounds: 90 s p95, 120 s max) |
+| Exactness | no rows lost or duplicated |
+| Caught up after the producer stopped | 40 s |
+| Commits | every 30 s, never more than 32 s apart |
+| Files | 53,917 live files, 1,061 GB, median 7 MiB (compaction off); the hottest partitions write files up to 120 MiB |
+| Version | `4aae9978` · [run spec](../../../../../specs/tracks/events-1mrps-skew/aws-1mrps-skew-eon-dedup.yaml) · [result JSON](result.json) |
 
-The fleet is **35 vCPU and 172 GiB**.
-See the [result JSON](result.json) and the [comparison table](../../../../RESULTS.md).
-The run is in the tuned tier, and compaction was parked.
+The [uniform run](../../../events-1mrps-uniform/2026-10-22/23-38-24Z/README.md) used the same fleet.
+Every engine is compared in the [results table](../../../../RESULTS.md).
 
-## Configuration
+## Fleet and how busy it was
 
-Eon Yukon version `4aae9978` ran through the harness's external-engine interface.
-See the [run spec](../../../../../specs/tracks/events-1mrps-skew/aws-1mrps-skew-eon-dedup.yaml).
+| Role | Pods | Each | Machine | CPU used | Memory peak |
+|---|---:|---|---|---|---|
+| Reader | 4 | 2 vCPU · 5 GiB | m8g.4xlarge | 56–62% | 64% |
+| Writer | 5 | 5 vCPU · 28 GiB | m8g.4xlarge | 56–75% | 13–23 GiB |
+| Committer | 1 | 2 vCPU · 12 GiB | m8g.2xlarge | 6% | 9 GiB |
 
-| Role | Count | vCPU each | GiB each | Machine type |
-|---|---:|---:|---:|---|
-| Reader | 4 | 2 | 5 | m8g.4xlarge |
-| Writer | 5 | 5 | 28 | m8g.4xlarge |
-| Committer | 1 | 2 | 12 | m8g.2xlarge |
+Readers and writers ran one per node. No pod restarted, and no source data was redelivered.
 
-Readers and writers ran one per node.
-Main engine settings:
+## Engine settings
 
 - Commits every 30 s.
 - Writers flush a batch once its oldest row reached Kafka 45 s earlier, and keep each batch open at least 20 s.
-- 64 MiB row groups and zstd level 1 Parquet.
-- No dictionary encoding on 23 high-cardinality columns.
-- Compaction parked.
-
-Source dedup is on, so source data redelivered after a restart is not committed twice.
-The committer has 2 vCPU and 12 GiB for the dedup index.
-
-## Capacity
-
-- Writers averaged 56% to 75% of their 5 cores, and readers 56% to 62% of their 2 cores. The committer averaged 6% of its 2 cores.
-
-## Memory
-
-- Readers peaked at 64% of their 5 GiB.
-- The committer peaked at 9 GiB, 75% of its 12 GiB.
-- Writers peaked at 13 to 23 GiB of their 28 GiB.
-- No reader, writer or committer restarted, and no source data was redelivered.
-
-## Table
-
-- 53,917 live files, 1,061 GB. Median file 7 MiB, and 87% of files are under 32 MiB, because compaction was parked.
-- The hottest partitions write larger files: the largest is 120 MiB.
+- 64 MiB row groups, zstd level 1 Parquet, and no dictionary encoding on 23 high-cardinality columns.
+- Source dedup on: data redelivered after a restart is not committed twice. The committer holds the dedup index.
+- Compaction off.
 
 ## Setup
 
-- Kafka: 192 partitions keyed by `partition_key` (512 keys, Zipf alpha 1), round-robin partition assignment, Confluent-framed Avro, lz4.
+- Kafka: 192 partitions keyed by `partition_key` (512 keys, Zipf alpha 1), round-robin partition assignment,
+  Confluent-framed Avro, lz4.
 - Six brokers (c8gn.8xlarge, 15 vCPU and 57 GiB each, 3000 GiB gp3 volumes), replication factor 3.
 - 69 producer shards. The producer was never the bottleneck.

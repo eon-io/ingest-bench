@@ -1,47 +1,36 @@
-# Eon Yukon: 50 MB/s upsert orders, ingest only
+# Eon Yukon · 50 MB/s upsert orders · ingest only
 
-The one-hour run kept the newest version of every order, verified against the corpus at every sampled snapshot.
+**4 vCPU and 10 GiB kept up with 50 MB/s of order updates for an hour.** The table held the newest version of every
+order, verified against the corpus at every sampled snapshot.
 
-- Freshness p50 / p95 / max: 63 / 81 / 93 s, within the track's 90 s p95 and 120 s max bounds.
-- All 60 gate checks passed.
-- The table drained 71 s after the offer.
+| | |
+|---|---|
+| Freshness, p50 / p95 / max | 63 / 81 / 93 s (bounds: 90 s p95, 120 s max) |
+| Caught up after the producer stopped | 71 s |
+| Files | 431 live files, 176 GB, median 507 MiB; 16% are under 32 MiB. 23 deletion-vector files |
+| Version | `d073b147` · [run spec](../../../../../specs/tracks/events-50mbs-upsert-orders/aws-50mbs-orders-eon.yaml) · [result JSON](result.json) |
 
-The fleet is **4 vCPU and 10 GiB**.
-See the [result JSON](result.json) and the [comparison table](../../../../RESULTS.md).
-The run is in the tuned tier, and compaction was parked.
+Every engine is compared in the [results table](../../../../RESULTS.md).
 
-## Configuration
+## Fleet and how busy it was
 
-Eon Yukon version `d073b147` ran through the harness's external-engine interface.
-See the [run spec](../../../../../specs/tracks/events-50mbs-upsert-orders/aws-50mbs-orders-eon.yaml).
+| Role | Pods | Each | Machine | CPU used | Memory peak |
+|---|---:|---|---|---|---|
+| Reader | 1 | 1 vCPU · 3 GiB | m8g.4xlarge | 20% | 57% |
+| Writer | 1 | 2 vCPU · 4 GiB | m8g.4xlarge | 20% | 66% |
+| Committer | 1 | 1 vCPU · 3 GiB | m8g.4xlarge | 28% | 78% |
 
-| Role | Count | vCPU each | GiB each | Machine type |
-|---|---:|---:|---:|---|
-| Reader | 1 | 1 | 3 | m8g.4xlarge |
-| Writer | 1 | 2 | 4 | m8g.4xlarge |
-| Committer | 1 | 1 | 3 | m8g.4xlarge |
+In the hour's last ten minutes the committer took 26 s to apply each 30 s batch of changes. No commit was deferred.
+The table holds about five rows for each live row.
 
-Main engine settings:
+## Engine settings
 
-- Upsert on the primary key (`event_id`, `partition_key`). The row with the higher `id` is the newer version and replaces the older one. Deletes are deletion vectors on a v3 table.
+- Upsert on the primary key (`event_id`, `partition_key`). The row with the higher `id` is the newer version and
+  replaces the older one. Deletes are deletion vectors on a v3 table.
 - Commits every 30 s.
 - Writers flush a batch at 512 MiB or after 30 s.
 - zstd level 1 Parquet.
-- Compaction parked and source dedup off.
-
-## Capacity
-
-- The writer averaged 20% of its 2 cores, the committer 28% of its core and the reader 20% of its core.
-- In the hour's last ten minutes the committer took 26 s to apply each 30 s batch of changes. No commit was deferred.
-
-## Memory
-
-The writer peaked at 66% of its 4 GiB, the committer at 78% of its 3 GiB and the reader at 57% of its 3 GiB.
-
-## Table
-
-- 431 live files, 176 GB. Median file 507 MiB, and 16% of files are under 32 MiB.
-- 23 deletion-vector files. The table holds about five rows for each live row.
+- Compaction off and source dedup off.
 
 ## Setup
 
