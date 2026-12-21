@@ -156,6 +156,10 @@ results/<engine>/<preset>/<YYYY-MM-DD>/<HH-MM-SSZ>/result.json
 results/<engine>/<preset>/<YYYY-MM-DD>/<HH-MM-SSZ>/README.md
 ```
 
+`<engine>` is `flink` or `spark` for a managed engine. An external engine's results
+sit under its product name, the last word of the name its spec declares, lowercased:
+`Eon Yukon` publishes under `yukon`.
+
 The standard corpus uses `events-1mrps-uniform` and `events-1mrps-skew` paths.
 Retained runs record their original `events200-1mrps-*` names and hashes in JSON;
 publication resolves those labels to the renamed tracks without altering measurements.

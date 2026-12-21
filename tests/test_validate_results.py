@@ -817,7 +817,7 @@ def test_validate_requires_the_canonical_document_path(tmp_path: Path, relative:
 def test_validate_requires_external_notes_beside_the_result(tmp_path: Path) -> None:
 
     results = tmp_path / "results"
-    path = results / "external/smoke/2026-09-09/05-25-08Z/result.json"
+    path = results / "some-engine/smoke/2026-09-09/05-25-08Z/result.json"
     path.parent.mkdir(parents=True)
     path.write_text(
         json.dumps(build_document(build_run_dir(tmp_path / "run", spec=EXTERNAL_SPEC), write_site(tmp_path / "run")))

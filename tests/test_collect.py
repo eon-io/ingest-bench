@@ -1168,6 +1168,31 @@ def test_result_relative_path_keeps_metadata_out_of_the_filename(tmp_path: Path)
     assert result_relative_path(document) == Path("flink/smoke/2026-09-09/05-25-08Z/result.json")
 
 
+@pytest.mark.parametrize(("name", "directory"), [("Eon Yukon", "yukon"), ("some-engine", "some-engine")])
+def test_result_relative_path_files_an_external_engine_under_its_product_name(
+    tmp_path: Path, name: str, directory: str
+) -> None:
+    document = parse_result(build_document(build_run_dir(tmp_path, spec=EXTERNAL_SPEC), write_site(tmp_path)))
+    versions = document["run"]["engine_versions"]
+    assert versions is not None
+    versions["name"] = name
+    assert result_relative_path(document) == Path(f"{directory}/smoke/2026-09-09/05-25-08Z/result.json")
+
+
+@pytest.mark.parametrize(
+    ("name", "match"), [("", "declared name"), ("Not Spark", "managed engine"), ("Eon ..", "single path component")]
+)
+def test_result_relative_path_refuses_an_external_name_without_its_own_directory(
+    tmp_path: Path, name: str, match: str
+) -> None:
+    document = parse_result(build_document(build_run_dir(tmp_path, spec=EXTERNAL_SPEC), write_site(tmp_path)))
+    versions = document["run"]["engine_versions"]
+    assert versions is not None
+    versions["name"] = name
+    with pytest.raises(ValueError, match=match):
+        result_relative_path(document)
+
+
 def test_result_relative_path_requires_corpus_metadata(tmp_path: Path) -> None:
     document = parse_result(build_document(build_run_dir(tmp_path), write_site(tmp_path)))
     document["run"]["corpus"] = None

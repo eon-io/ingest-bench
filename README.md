@@ -93,7 +93,7 @@ Requested compute for ingest without file compaction.
 
 | Engine | Tier | [50 MB/s upsert](results/RESULTS.md#50-mbs--upsert) | [1376 MB/s skewed](results/RESULTS.md#1376-mbs--skewed-keys) | [1376 MB/s uniform](results/RESULTS.md#1376-mbs--uniform-keys) |
 |---|---|---:|---:|---:|
-| Eon Yukon | tuned | [4&nbsp;vCPU · 10&nbsp;GiB](results/external/events-50mbs-upsert-orders/2026-10-19/19-55-44Z/README.md) | [35&nbsp;vCPU · 172&nbsp;GiB](results/external/events-1mrps-skew/2026-10-22/22-27-37Z/README.md) | [35&nbsp;vCPU · 172&nbsp;GiB](results/external/events-1mrps-uniform/2026-10-22/23-38-24Z/README.md) |
+| Eon Yukon | tuned | [4&nbsp;vCPU · 10&nbsp;GiB](results/yukon/events-50mbs-upsert-orders/2026-10-19/19-55-44Z/README.md) | [35&nbsp;vCPU · 172&nbsp;GiB](results/yukon/events-1mrps-skew/2026-10-22/22-27-37Z/README.md) | [35&nbsp;vCPU · 172&nbsp;GiB](results/yukon/events-1mrps-uniform/2026-10-22/23-38-24Z/README.md) |
 | Flink | tuned | n/a | [239&nbsp;vCPU · 956&nbsp;GiB](results/flink/events-1mrps-skew/2026-10-15/20-36-35Z/README.md) | [253&nbsp;vCPU · 652&nbsp;GiB](results/flink/events-1mrps-uniform/2026-10-15/18-20-01Z/README.md) |
 | Spark | tuned | [22&nbsp;vCPU · 81&nbsp;GiB](results/spark/events-50mbs-upsert-orders/2026-10-22/00-33-53Z/README.md) | [135&nbsp;vCPU · 214&nbsp;GiB](results/spark/events-1mrps-skew/2026-10-21/22-45-14Z/README.md) | [135&nbsp;vCPU · 214&nbsp;GiB](results/spark/events-1mrps-uniform/2026-10-21/23-28-15Z/README.md) |
 | Flink | reference | [13&nbsp;vCPU · 40&nbsp;GiB](results/flink/events-50mbs-upsert-orders/2026-10-09/18-09-51Z/README.md) | n/a | n/a |
@@ -106,7 +106,7 @@ Compaction is not yet included in the keep-up verdict. Review each run's notes f
 
 | Engine | Compaction method | [1376 MB/s skewed](results/RESULTS.md#1376-mbs--skewed-keys) | [1376 MB/s uniform](results/RESULTS.md#1376-mbs--uniform-keys) |
 |---|---|---:|---:|
-| Eon Yukon | Integrated compaction | [63&nbsp;vCPU · 228&nbsp;GiB](results/external/events-1mrps-skew/2026-10-22/20-03-43Z/README.md) | [63&nbsp;vCPU · 228&nbsp;GiB](results/external/events-1mrps-uniform/2026-10-22/21-15-57Z/README.md) |
+| Eon Yukon | Integrated compaction | [63&nbsp;vCPU · 228&nbsp;GiB](results/yukon/events-1mrps-skew/2026-10-22/20-03-43Z/README.md) | [63&nbsp;vCPU · 228&nbsp;GiB](results/yukon/events-1mrps-uniform/2026-10-22/21-15-57Z/README.md) |
 | Spark | Spark rewrite sidecar | [270&nbsp;vCPU · 523&nbsp;GiB](results/spark/events-1mrps-skew/2026-10-22/01-03-29Z/README.md) | [270&nbsp;vCPU · 523&nbsp;GiB](results/spark/events-1mrps-uniform/2026-10-22/02-12-21Z/README.md) |
 | Flink | Flink maintenance sidecar | n/a | [422&nbsp;vCPU · 1326&nbsp;GiB](results/flink/events-1mrps-uniform/2026-10-22/05-02-06Z/README.md) |
 
