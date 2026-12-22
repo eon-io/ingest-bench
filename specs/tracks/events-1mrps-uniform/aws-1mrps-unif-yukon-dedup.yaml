@@ -1,0 +1,22 @@
+name: aws-1mrps-unif-yukon-dedup
+engine: external
+track: events-1mrps-uniform
+table:
+  managed_by: harness
+  partition: identity(partition_key)
+  properties:
+    write.parquet.compression-codec: zstd
+    write.parquet.compression-level: "1"
+    write.target-file-size-bytes: "536870912"
+producer:
+  shards: 69
+scoring:
+  gate_adaptation_s: 300
+external:
+  name: Eon Yukon
+  version: "c2fcd6779"
+  notes: "Two 2-vCPU/4 GiB readers and four 4-vCPU/8 GiB writers on m9g.4xlarge, a 1-vCPU/4 GiB committer on m9g.2xlarge; the engine sizes itself from its pods; 30 s commits; source dedup on; compaction parked"
+fleet:
+  - {role: reader, count: 2, vcpu: 2, gib: 4, machine_type: m9g.4xlarge}
+  - {role: writer, count: 4, vcpu: 4, gib: 8, machine_type: m9g.4xlarge}
+  - {role: committer, count: 1, vcpu: 1, gib: 4, machine_type: m9g.2xlarge}
